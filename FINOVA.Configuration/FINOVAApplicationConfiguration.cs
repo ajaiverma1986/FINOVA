@@ -1,5 +1,4 @@
 ﻿using Microsoft.Extensions.Configuration;
-
 namespace FINOVA.Configuration
 {
     public sealed class FINOVAApplicationConfiguration
@@ -52,6 +51,10 @@ namespace FINOVA.Configuration
 
         public string? certisslName =>
             Configuration["CertSslName"];
+        public string[] AllowedHosts =>Configuration.GetSection("Integration:AllowedHosts")
+                 .GetChildren()
+                 .Select(x => x.Value!)
+                 .ToArray();
 
         private string GetParameterValue(string parameterName)
         {

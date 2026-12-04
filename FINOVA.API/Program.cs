@@ -16,6 +16,9 @@ using FINOVA.DataModel.Entities.Authorization;
 using FINOVA.Provider;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.OpenApi;
+using FINOVA.Repository;
+using static FINOVA.Provider.ISecretProvider;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 
 
 namespace FINOVA.API
@@ -76,7 +79,14 @@ namespace FINOVA.API
                 c.OperationFilter<SwaggerHeaderOperationFilter>();
             });
 
-
+           
+            builder.Services.AddAuthorization(options => options.AddPolicy("IntegrationExecute", policy =>
+                policy.RequireAuthenticatedUser().RequireClaim("permission", "integration.execute")));
+            builder.Services.AddHttpClient("ExternalIntegration", client => client.Timeout = Timeout.InfiniteTimeSpan)
+                .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false, UseCookies = false });
+            builder.Services.AddScoped<IntegrationRepository>();
+            builder.Services.AddScoped<DynamicIntegrationProvider>();
+            builder.Services.AddSingleton<ISecretProvider, EnvironmentSecretProvider>();
 
             Audit.Core.Configuration.DataProvider = new SqlDataProvider
             {
