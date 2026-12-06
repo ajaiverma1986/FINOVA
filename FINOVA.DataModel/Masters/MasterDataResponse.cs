@@ -253,6 +253,8 @@ namespace FINOVA.DataModel.Masters
         public string? ServiceAccName { get; set; }
 
         public string? ServiceMobileNo { get; set; }
+        public string? ServiceIcon { get; set; }
+        public string? RoutePath { get; set; }
     }
     public class PincodeDataRequest : ListRequest
     {

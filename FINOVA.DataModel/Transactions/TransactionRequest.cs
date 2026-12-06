@@ -44,4 +44,10 @@ namespace FINOVA.DataModel.Transactions
 
         public int Status { get; set; }
     }
+    public class GetDayBookByUserIdRequest
+    {
+        public long? UserID { get; set; }
+        public DateTime? FromDate { get; set; }
+        public DateTime? ToDate { get; set; }
+    }
 }

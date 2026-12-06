@@ -92,5 +92,31 @@ namespace FINOVA.API.Controllers
             // ========================================================
             return Json(response);
         }
+
+        // ============================================================
+        // GET DAY BOOK BY USER ID
+        // ============================================================
+        [HttpPost("GetDayBookByUserId")]
+        public async Task<IActionResult> GetDayBookByUserId(
+            [FromBody] GetDayBookByUserIdRequest request)
+        {
+            SimpleResponse response = new SimpleResponse();
+
+            ErrorResponse error =
+                await _callValidator.AuthenticateAndAuthorize(
+                    CallerUser,
+                    true);
+
+            if (error.HasError)
+            {
+                response.SetError(error);
+                return Json(response);
+            }
+
+            response = await _Provider.GetDayBookByUserId(request);
+
+            return Json(response);
+        }
+
     }
 }

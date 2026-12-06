@@ -310,4 +310,41 @@ namespace FINOVA.DataModel.Masters
         public int? PlanId { get; set; }
         public int? CalculationTypeId { get; set; }
     }
+    public class ServiceRoleMasterInsertRequest
+    {
+        public int ServiceId { get; set; }
+        public int RoleId { get; set; }
+        public int? UserId { get; set; }
+        public int Status { get; set; } = 1;
+        public string? Remarks { get; set; }
+    }
+
+    public class ServiceRoleMasterUpdateRequest
+    {
+        public long ServiceRoleId { get; set; }
+        public int? ServiceId { get; set; }
+        public int? RoleId { get; set; }
+        public int? UserId { get; set; }
+        public int? Status { get; set; }
+        public string? Remarks { get; set; }
+    }
+
+    public class ServiceRoleMasterGetByIdRequest
+    {
+        public long ServiceRoleId { get; set; }
+    }
+
+    public class ServiceRoleMasterGetListRequest
+    {
+        public long? ServiceRoleId { get; set; }
+        public int? ServiceId { get; set; }
+        public int? RoleId { get; set; }
+        public int? UserId { get; set; }
+        public int? Status { get; set; }
+    }
+
+    public class ServiceRoleMasterDeleteRequest
+    {
+        public long ServiceRoleId { get; set; }
+    }
 }

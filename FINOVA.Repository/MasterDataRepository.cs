@@ -3526,6 +3526,14 @@ namespace FINOVA.Repository
                 dbCommand,
                 "@ServiceMobileNo",
                 request.ServiceMobileNo);
+            _database.AddInParameter(
+                dbCommand,
+                "@ServiceIcon",
+                request.ServiceIcon);
+            _database.AddInParameter(
+                dbCommand,
+                "@RoutePath",
+                request.RoutePath);
 
             using (var dataReader =
                    await _database.ExecuteReaderAsync(dbCommand))
@@ -3595,6 +3603,14 @@ namespace FINOVA.Repository
                 dbCommand,
                 "@ServiceMobileNo",
                 request.ServiceMobileNo);
+            _database.AddInParameter(
+                dbCommand,
+                "@ServiceIcon",
+                request.ServiceIcon);
+            _database.AddInParameter(
+                dbCommand,
+                "@RoutePath",
+                request.RoutePath);
 
             await _database.ExecuteNonQueryAsync(dbCommand);
 
@@ -3772,6 +3788,14 @@ namespace FINOVA.Repository
                 GetStringValue(
                     dataReader,
                     "ServiceMobileNo");
+            row.ServiceIcon =
+                GetStringValue(
+                    dataReader,
+                    "ServiceIcon");
+            row.RoutePath =
+                GetStringValue(
+                    dataReader,
+                    "RoutePath");
 
             return row;
         }

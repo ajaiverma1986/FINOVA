@@ -3,6 +3,7 @@ using FINOVA.API.Security;
 using FINOVA.DataModel.Masters;
 using FINOVA.DataModel.Shared;
 using FINOVA.Provider;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc;
 
 namespace FINOVA.API.Controllers
@@ -19,11 +20,12 @@ namespace FINOVA.API.Controllers
         public readonly MasterDataProvider _Provider;
 
         private readonly AuthenticationHelper _callValidator;
-
-        public MasterDataController()
+        private readonly IWebHostEnvironment _webHostEnvironment;
+        public MasterDataController(IWebHostEnvironment webHostEnvironment)
         {
             _Provider = new MasterDataProvider();
             _callValidator = new AuthenticationHelper();
+            _webHostEnvironment = webHostEnvironment;
         }
 
         [HttpGet("GenderList")]
@@ -2379,8 +2381,9 @@ public async Task<IActionResult> GetKycTypesByUserAndCompanyType(
         // SERVICE MASTER - CREATE
         // ============================================================
         [HttpPost("CreateService")]
+        [Consumes("multipart/form-data")]
         public async Task<IActionResult> CreateService(
-            [FromBody] CreateServiceRequest request)
+            [FromForm] CreateServiceRequestnew request)
         {
             SimpleResponse response = new SimpleResponse();
 
@@ -2392,9 +2395,27 @@ public async Task<IActionResult> GetKycTypesByUserAndCompanyType(
                 response.SetError(error);
                 return Json(response);
             }
+            string? fileUrl = null;
+
+            if (request.File != null && request.File.Length > 0)
+            {
+                fileUrl = await UploadFileAsync(
+                    request.File,
+                    $"Services");
+            }
+            CreateServiceRequest obj = new CreateServiceRequest();
+            obj.RoutePath = request.RoutePath;
+            obj.ServcieIfsccode = request.ServcieIfsccode;
+            obj.ServiceIcon = fileUrl;
+            obj.ServiceName = request.ServiceName;
+            obj.ServiceAccName = request.ServiceAccName;
+            obj.ServiceAccountNo = request.ServiceAccountNo;
+            obj.ServiceCode = request.ServiceCode;
+            obj.ServiceMobileNo = request.ServiceMobileNo;
+            obj.ServiceTypeId = request.ServiceTypeId;
 
             response = await _Provider.CreateService(
-                request,
+                obj,
                 CallerUser);
 
             return Json(response);
@@ -2405,8 +2426,9 @@ public async Task<IActionResult> GetKycTypesByUserAndCompanyType(
         // SERVICE MASTER - UPDATE
         // ============================================================
         [HttpPost("UpdateService")]
+        [Consumes("multipart/form-data")]
         public async Task<IActionResult> UpdateService(
-            [FromBody] UpdateServiceRequest request)
+            [FromForm] UpdateServiceRequestnew request)
         {
             SimpleResponse response = new SimpleResponse();
 
@@ -2418,9 +2440,28 @@ public async Task<IActionResult> GetKycTypesByUserAndCompanyType(
                 response.SetError(error);
                 return Json(response);
             }
+            string? fileUrl = null;
+
+            if (request.File != null && request.File.Length > 0)
+            {
+                fileUrl = await UploadFileAsync(
+                    request.File,
+                    $"Services");
+            }
+            UpdateServiceRequest obj =new UpdateServiceRequest();
+            obj.RoutePath=request.RoutePath;
+            obj.ServcieIfsccode = request.ServcieIfsccode;
+            obj.ServiceIcon=fileUrl;
+            obj.ServiceId=request.ServiceId;
+            obj.ServiceName=request.ServiceName;
+            obj.ServiceAccName=request.ServiceAccName;
+            obj.ServiceAccountNo=request.ServiceAccountNo;
+            obj.ServiceCode=request.ServiceCode;
+            obj.ServiceMobileNo=request.ServiceMobileNo;
+            obj.ServiceTypeId=request.ServiceTypeId;
 
             response = await _Provider.UpdateService(
-                request,
+                obj,
                 CallerUser);
 
             return Json(response);
@@ -3228,6 +3269,120 @@ public async Task<IActionResult> GetKycTypesByUserAndCompanyType(
 
             return Json(response);
         }
+        // ========================================================
+        // GENERIC FILE UPLOAD METHOD
+        // ========================================================
+        [NonAction]
+        public async Task<string> UploadFileAsync(
+            IFormFile file,
+            string folderName)
+        {
+            // Validate File
+            if (file == null || file.Length == 0)
+            {
+                throw new ArgumentException(
+                    "Please select a valid file.");
+            }
+
+            // Validate Folder Name
+            if (string.IsNullOrWhiteSpace(folderName))
+            {
+                throw new ArgumentException(
+                    "Folder name is required.");
+            }
+
+            // Allowed Extensions
+            string extension = Path
+                .GetExtension(file.FileName)
+                .ToLowerInvariant();
+
+            string[] allowedExtensions =
+            {
+            ".jpg",
+            ".jpeg",
+            ".png"
+        };
+
+            if (!allowedExtensions.Contains(extension))
+            {
+                throw new ArgumentException(
+                    "Only  JPG, JPEG and PNG files are allowed.");
+            }
+
+            // Maximum File Size = 5 MB
+            const long maxFileSize = 5 * 1024 * 1024;
+
+            if (file.Length > maxFileSize)
+            {
+                throw new ArgumentException(
+                    "File size cannot be greater than 5 MB.");
+            }
+
+            // Validate Folder Path
+            // Allow simple folder names and nested paths such as
+            // company-account/123
+            string[] folderParts = folderName
+                .Replace('\\', '/')
+                .Split('/');
+
+            if (folderParts.Any(part =>
+                string.IsNullOrWhiteSpace(part) ||
+                part == "." ||
+                part == ".." ||
+                part.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0 ||
+                part.Contains(':')))
+            {
+                throw new ArgumentException(
+                    "Invalid folder name.");
+            }
+
+            // Get wwwroot
+            string webRootPath =
+                _webHostEnvironment.WebRootPath;
+
+            if (string.IsNullOrWhiteSpace(webRootPath))
+            {
+                webRootPath = Path.Combine(
+                    _webHostEnvironment.ContentRootPath,
+                    "wwwroot");
+            }
+
+            // Create Upload Folder
+            string uploadFolder = Path.Combine(
+                new[] { webRootPath, "uploads" }
+                    .Concat(folderParts)
+                    .ToArray());
+
+            Directory.CreateDirectory(uploadFolder);
+
+            // Generate Unique File Name
+            string uniqueFileName =
+                $"{Guid.NewGuid():N}{extension}";
+
+            // Physical File Path
+            string physicalFilePath = Path.Combine(
+                uploadFolder,
+                uniqueFileName);
+
+            // Save File
+            await using (FileStream stream = new FileStream(
+                physicalFilePath,
+                FileMode.CreateNew))
+            {
+                await file.CopyToAsync(stream);
+            }
+
+            // Generate File URL
+            string relativeFolder =
+                string.Join("/", folderParts.Select(
+                    Uri.EscapeDataString));
+
+            string fileUrl =
+                $"/uploads/{relativeFolder}/{uniqueFileName}";
+
+            return fileUrl;
+        }
+
     }
 }
 

@@ -1445,5 +1445,155 @@ namespace FINOVA.API.Controllers
 
             return Json(response);
         }
+
+        // ============================================================
+        // SERVICE ROLE MASTER - INSERT
+        // ============================================================
+        [HttpPost("ServiceRoleMasterInsert")]
+        public async Task<IActionResult> ServiceRoleMasterInsert(
+            [FromBody] ServiceRoleMasterInsertRequest request)
+        {
+            SimpleResponse response = new SimpleResponse();
+
+            ErrorResponse error =
+                await _callValidator.AuthenticateAndAuthorize(
+                    CallerUser,
+                    true);
+
+            if (error.HasError)
+            {
+                response.SetError(error);
+                return Json(response);
+            }
+
+            response = await _Provider.ServiceRoleMasterInsert(
+                request,
+                CallerUser);
+
+            return Json(response);
+        }
+
+
+        // ============================================================
+        // SERVICE ROLE MASTER - UPDATE
+        // ============================================================
+        [HttpPut("ServiceRoleMasterUpdate")]
+        public async Task<IActionResult> ServiceRoleMasterUpdate(
+            [FromBody] ServiceRoleMasterUpdateRequest request)
+        {
+            SimpleResponse response = new SimpleResponse();
+
+            ErrorResponse error =
+                await _callValidator.AuthenticateAndAuthorize(
+                    CallerUser,
+                    true);
+
+            if (error.HasError)
+            {
+                response.SetError(error);
+                return Json(response);
+            }
+
+            response = await _Provider.ServiceRoleMasterUpdate(
+                request,
+                CallerUser);
+
+            return Json(response);
+        }
+
+
+        // ============================================================
+        // SERVICE ROLE MASTER - GET BY ID
+        // ============================================================
+        [HttpGet("ServiceRoleMasterGetById/{serviceRoleId}")]
+        public async Task<IActionResult> ServiceRoleMasterGetById(
+            long serviceRoleId)
+        {
+            SimpleResponse response = new SimpleResponse();
+
+            ErrorResponse error =
+                await _callValidator.AuthenticateAndAuthorize(
+                    CallerUser,
+                    true);
+
+            if (error.HasError)
+            {
+                response.SetError(error);
+                return Json(response);
+            }
+
+            ServiceRoleMasterGetByIdRequest request =
+                new ServiceRoleMasterGetByIdRequest
+                {
+                    ServiceRoleId = serviceRoleId
+                };
+
+            response = await _Provider.ServiceRoleMasterGetById(
+                request);
+
+            return Json(response);
+        }
+
+
+        // ============================================================
+        // SERVICE ROLE MASTER - GET LIST / FILTER
+        // ============================================================
+        [HttpPost("ServiceRoleMasterGetList")]
+        public async Task<IActionResult> ServiceRoleMasterGetList(
+            [FromBody] ServiceRoleMasterGetListRequest request)
+        {
+            SimpleResponse response = new SimpleResponse();
+
+            ErrorResponse error =
+                await _callValidator.AuthenticateAndAuthorize(
+                    CallerUser,
+                    true);
+
+            if (error.HasError)
+            {
+                response.SetError(error);
+                return Json(response);
+            }
+
+            response = await _Provider.ServiceRoleMasterGetList(
+                request);
+
+            return Json(response);
+        }
+
+
+        // ============================================================
+        // SERVICE ROLE MASTER - DELETE (SOFT DELETE)
+        // ============================================================
+        [HttpDelete("ServiceRoleMasterDelete/{serviceRoleId}")]
+        public async Task<IActionResult> ServiceRoleMasterDelete(
+            long serviceRoleId)
+        {
+            SimpleResponse response = new SimpleResponse();
+
+            ErrorResponse error =
+                await _callValidator.AuthenticateAndAuthorize(
+                    CallerUser,
+                    true);
+
+            if (error.HasError)
+            {
+                response.SetError(error);
+                return Json(response);
+            }
+
+            ServiceRoleMasterDeleteRequest request =
+                new ServiceRoleMasterDeleteRequest
+                {
+                    ServiceRoleId = serviceRoleId
+                };
+
+            response = await _Provider.ServiceRoleMasterDelete(
+                request,
+                CallerUser);
+
+            return Json(response);
+        }
+
     }
 }

@@ -3134,5 +3134,217 @@ namespace FINOVA.Repository
 
             return row;
         }
+        private ServiceRoleMasterResponse MapServiceRoleMaster(System.Data.Common.DbDataReader dataReader)
+        {
+            bool IsNull(string column) =>
+                dataReader.IsDBNull(dataReader.GetOrdinal(column));
+
+            return new ServiceRoleMasterResponse
+            {
+                ServiceRoleId = GetInt64Value(dataReader, "ServiceRoleId").Value,
+                ServiceId = GetInt32Value(dataReader, "ServiceId").Value,
+
+                ServiceName = GetStringValue(dataReader, "ServiceName"),
+                ServiceCode = GetStringValue(dataReader, "ServiceCode"),
+
+                ServiceTypeId = IsNull("ServiceTypeId")
+                    ? null
+                    : GetInt32Value(dataReader, "ServiceTypeId"),
+
+                ServiceMobileNo = GetStringValue(dataReader, "ServiceMobileNo"),
+                ServiceIcon = GetStringValue(dataReader, "ServiceIcon"),
+                ServcieIfsccode = GetStringValue(dataReader, "ServcieIfsccode"),
+                RoutePath = GetStringValue(dataReader, "RoutePath"),
+                ServiceAccountNo = GetStringValue(dataReader, "ServiceAccountNo"),
+                ServiceAccName = GetStringValue(dataReader, "ServiceAccName"),
+
+                RoleId = GetInt32Value(dataReader, "RoleId").Value,
+                RoleName = GetStringValue(dataReader, "RoleName"),
+
+                UserId = IsNull("UserId")
+                    ? null
+                    : GetInt32Value(dataReader, "UserId"),
+
+                UserName = GetStringValue(dataReader, "UserName"),
+
+                Status = GetInt32Value(dataReader, "Status").Value,
+                StatusName = GetStringValue(dataReader, "StatusName"),
+                Remarks = GetStringValue(dataReader, "Remarks"),
+
+                CreatedOn = GetDateTimeValue(dataReader, "CreatedOn").Value,
+                CreatedBy = GetStringValue(dataReader, "CreatedBy"),
+
+                UpdatedOn = IsNull("UpdatedOn")
+                    ? null
+                    : GetDateTimeValue(dataReader, "UpdatedOn"),
+
+                UpdatedBy = GetStringValue(dataReader, "UpdatedBy")
+            };
+        }
+        // ============================================================
+        // INSERT SERVICE ROLE MASTER
+        // ============================================================
+        public async Task<ServiceRoleMasterResponse?> ServiceRoleMasterInsert(
+            ServiceRoleMasterInsertRequest request,
+            IFINOVAServiceUser serviceUser)
+        {
+            ServiceRoleMasterResponse? response = null;
+
+            var dbCommand = _database.GetStoredProcCommand(
+                "[CONFG].[ServiceRoleMaster_Insert]");
+
+            _database.AddInParameter(dbCommand, "@ServiceId", request.ServiceId);
+            _database.AddInParameter(dbCommand, "@RoleId", request.RoleId);
+            _database.AddInParameter(dbCommand, "@UserId", request.UserId);
+            _database.AddInParameter(dbCommand, "@Status", request.Status);
+            _database.AddInParameter(dbCommand, "@Remarks", request.Remarks);
+            _database.AddInParameter(
+                dbCommand, "@CreatedBy", serviceUser.UserMasterID);
+
+            using (var dataReader =
+                await _database.ExecuteReaderAsync(dbCommand))
+            {
+                if (await dataReader.ReadAsync())
+                {
+                    response = MapServiceRoleMaster(dataReader);
+                }
+            }
+
+            return response;
+        }
+        // ============================================================
+        // UPDATE SERVICE ROLE MASTER
+        // ============================================================
+        public async Task<ServiceRoleMasterResponse?> ServiceRoleMasterUpdate(
+            ServiceRoleMasterUpdateRequest request,
+            IFINOVAServiceUser serviceUser)
+        {
+            ServiceRoleMasterResponse? response = null;
+
+            var dbCommand = _database.GetStoredProcCommand(
+                "[CONFG].[ServiceRoleMaster_Update]");
+
+            _database.AddInParameter(
+                dbCommand, "@ServiceRoleId", request.ServiceRoleId);
+
+            _database.AddInParameter(
+                dbCommand, "@ServiceId", request.ServiceId);
+
+            _database.AddInParameter(
+                dbCommand, "@RoleId", request.RoleId);
+
+            _database.AddInParameter(
+                dbCommand, "@UserId", request.UserId);
+
+            _database.AddInParameter(
+                dbCommand, "@Status", request.Status);
+
+            _database.AddInParameter(
+                dbCommand, "@Remarks", request.Remarks);
+
+            _database.AddInParameter(
+                dbCommand, "@UpdatedBy", serviceUser.UserMasterID);
+
+            using (var dataReader =
+                await _database.ExecuteReaderAsync(dbCommand))
+            {
+                if (await dataReader.ReadAsync())
+                {
+                    response = MapServiceRoleMaster(dataReader);
+                }
+            }
+
+            return response;
+        }
+        // ============================================================
+        // GET SERVICE ROLE MASTER BY ID
+        // ============================================================
+        public async Task<ServiceRoleMasterResponse?> ServiceRoleMasterGetById(
+            ServiceRoleMasterGetByIdRequest request)
+        {
+            ServiceRoleMasterResponse? response = null;
+
+            var dbCommand = _database.GetStoredProcCommand(
+                "[CONFG].[ServiceRoleMaster_GetById]");
+
+            _database.AddInParameter(
+                dbCommand, "@ServiceRoleId", request.ServiceRoleId);
+
+            using (var dataReader =
+                await _database.ExecuteReaderAsync(dbCommand))
+            {
+                if (await dataReader.ReadAsync())
+                {
+                    response = MapServiceRoleMaster(dataReader);
+                }
+            }
+
+            return response;
+        }
+        // ============================================================
+        // GET SERVICE ROLE MASTER LIST
+        // ============================================================
+        public async Task<List<ServiceRoleMasterResponse>> ServiceRoleMasterGetList(
+            ServiceRoleMasterGetListRequest request)
+        {
+            List<ServiceRoleMasterResponse> response =
+                new List<ServiceRoleMasterResponse>();
+
+            var dbCommand = _database.GetStoredProcCommand(
+                "[CONFG].[ServiceRoleMaster_GetList]");
+
+            _database.AddInParameter(
+                dbCommand, "@ServiceRoleId", request.ServiceRoleId);
+
+            _database.AddInParameter(
+                dbCommand, "@ServiceId", request.ServiceId);
+
+            _database.AddInParameter(
+                dbCommand, "@RoleId", request.RoleId);
+
+            _database.AddInParameter(
+                dbCommand, "@UserId", request.UserId);
+
+            _database.AddInParameter(
+                dbCommand, "@Status", request.Status);
+
+            using (var dataReader =
+                await _database.ExecuteReaderAsync(dbCommand))
+            {
+                while (await dataReader.ReadAsync())
+                {
+                    response.Add(MapServiceRoleMaster(dataReader));
+                }
+            }
+
+            return response;
+        }
+        // ============================================================
+        // DELETE SERVICE ROLE MASTER
+        // ============================================================
+        public async Task<ServiceRoleMasterResponse?> ServiceRoleMasterDelete(ServiceRoleMasterDeleteRequest request,IFINOVAServiceUser serviceUser)
+        {
+            ServiceRoleMasterResponse? response = null;
+
+            var dbCommand = _database.GetStoredProcCommand(
+                "[CONFG].[ServiceRoleMaster_Delete]");
+
+            _database.AddInParameter(
+                dbCommand, "@ServiceRoleId", request.ServiceRoleId);
+
+            _database.AddInParameter(
+                dbCommand, "@UpdatedBy", serviceUser.UserMasterID);
+
+            using (var dataReader =
+                await _database.ExecuteReaderAsync(dbCommand))
+            {
+                if (await dataReader.ReadAsync())
+                {
+                    response = MapServiceRoleMaster(dataReader);
+                }
+            }
+
+            return response;
+        }
     }
 }

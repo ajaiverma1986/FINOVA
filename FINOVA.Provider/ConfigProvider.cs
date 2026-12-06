@@ -1564,5 +1564,195 @@ namespace FINOVA.Provider
 
             return response;
         }
+        public async Task<SimpleResponse> ServiceRoleMasterInsert(ServiceRoleMasterInsertRequest request,IFINOVAServiceUser serviceUser)
+        {
+            SimpleResponse response = new SimpleResponse();
+
+            if (request == null)
+            {
+                response.SetError("Invalid request.");
+                return response;
+            }
+
+            if (request.ServiceId <= 0)
+            {
+                response.SetError("Valid ServiceId is required.");
+                return response;
+            }
+
+            if (request.RoleId <= 0)
+            {
+                response.SetError("Valid RoleId is required.");
+                return response;
+            }
+
+            if (request.UserId.HasValue && request.UserId.Value <= 0)
+            {
+                response.SetError("Invalid UserId.");
+                return response;
+            }
+
+            if (request.Status != 0 && request.Status != 1)
+            {
+                response.SetError("Status must be 0 or 1.");
+                return response;
+            }
+
+            var result = await _repository.ServiceRoleMasterInsert(
+                request, serviceUser);
+
+            if (result == null)
+            {
+                response.SetError("Unable to create service role mapping.");
+                return response;
+            }
+
+            response.Result = result;
+            return response;
+        }
+        public async Task<SimpleResponse> ServiceRoleMasterUpdate(
+    ServiceRoleMasterUpdateRequest request,
+    IFINOVAServiceUser serviceUser)
+        {
+            SimpleResponse response = new SimpleResponse();
+
+            if (request == null || request.ServiceRoleId <= 0)
+            {
+                response.SetError("Valid ServiceRoleId is required.");
+                return response;
+            }
+
+            if (request.ServiceId.HasValue && request.ServiceId.Value <= 0)
+            {
+                response.SetError("Invalid ServiceId.");
+                return response;
+            }
+
+            if (request.RoleId.HasValue && request.RoleId.Value <= 0)
+            {
+                response.SetError("Invalid RoleId.");
+                return response;
+            }
+
+            if (request.UserId.HasValue && request.UserId.Value <= 0)
+            {
+                response.SetError("Invalid UserId.");
+                return response;
+            }
+
+            if (request.Status.HasValue &&
+                request.Status.Value != 0 &&
+                request.Status.Value != 1)
+            {
+                response.SetError("Status must be 0 or 1.");
+                return response;
+            }
+
+            var result = await _repository.ServiceRoleMasterUpdate(
+                request, serviceUser);
+
+            if (result == null)
+            {
+                response.SetError("Unable to update service role mapping.");
+                return response;
+            }
+
+            response.Result = result;
+            return response;
+        }
+        public async Task<SimpleResponse> ServiceRoleMasterGetById(
+    ServiceRoleMasterGetByIdRequest request)
+        {
+            SimpleResponse response = new SimpleResponse();
+
+            if (request == null || request.ServiceRoleId <= 0)
+            {
+                response.SetError("Valid ServiceRoleId is required.");
+                return response;
+            }
+
+            var result = await _repository.ServiceRoleMasterGetById(
+                request);
+
+            if (result == null)
+            {
+                response.SetError("Service role mapping not found.");
+                return response;
+            }
+
+            response.Result = result;
+            return response;
+        }
+        public async Task<SimpleResponse> ServiceRoleMasterGetList(
+    ServiceRoleMasterGetListRequest request)
+        {
+            SimpleResponse response = new SimpleResponse();
+
+            request ??= new ServiceRoleMasterGetListRequest();
+
+            if (request.ServiceRoleId.HasValue &&
+                request.ServiceRoleId.Value <= 0)
+            {
+                response.SetError("Invalid ServiceRoleId.");
+                return response;
+            }
+
+            if (request.ServiceId.HasValue && request.ServiceId.Value <= 0)
+            {
+                response.SetError("Invalid ServiceId.");
+                return response;
+            }
+
+            if (request.RoleId.HasValue && request.RoleId.Value <= 0)
+            {
+                response.SetError("Invalid RoleId.");
+                return response;
+            }
+
+            if (request.UserId.HasValue && request.UserId.Value <= 0)
+            {
+                response.SetError("Invalid UserId.");
+                return response;
+            }
+
+            if (request.Status.HasValue &&
+                request.Status.Value != 0 &&
+                request.Status.Value != 1)
+            {
+                response.SetError("Status must be 0 or 1.");
+                return response;
+            }
+
+            var result = await _repository.ServiceRoleMasterGetList(
+                request);
+
+            response.Result = result ?? new List<ServiceRoleMasterResponse>();
+
+            return response;
+        }
+        public async Task<SimpleResponse> ServiceRoleMasterDelete(
+    ServiceRoleMasterDeleteRequest request,
+    IFINOVAServiceUser serviceUser)
+        {
+            SimpleResponse response = new SimpleResponse();
+
+            if (request == null || request.ServiceRoleId <= 0)
+            {
+                response.SetError("Valid ServiceRoleId is required.");
+                return response;
+            }
+
+            var result = await _repository.ServiceRoleMasterDelete(
+                request, serviceUser);
+
+            if (result == null)
+            {
+                response.SetError("Unable to delete service role mapping.");
+                return response;
+            }
+
+            response.Result = result;
+            return response;
+        }
     }
 }

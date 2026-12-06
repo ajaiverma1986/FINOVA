@@ -372,5 +372,40 @@ namespace FINOVA.DataModel.Masters
 
         public string? Message { get; set; }
     }
+    public class ServiceRoleMasterResponse
+    {
+        public long ServiceRoleId { get; set; }
+
+        // Service Details
+        public int ServiceId { get; set; }
+        public string? ServiceName { get; set; }
+        public string? ServiceCode { get; set; }
+        public int? ServiceTypeId { get; set; }
+        public string? ServiceMobileNo { get; set; }
+        public string? ServiceIcon { get; set; }
+        public string? ServcieIfsccode { get; set; }
+        public string? RoutePath { get; set; }
+        public string? ServiceAccountNo { get; set; }
+        public string? ServiceAccName { get; set; }
+
+        // Role Details
+        public int RoleId { get; set; }
+        public string? RoleName { get; set; }
+
+        // User Details
+        public int? UserId { get; set; }
+        public string? UserName { get; set; }
+
+        // Status
+        public int Status { get; set; }
+        public string? StatusName { get; set; }
+        public string? Remarks { get; set; }
+
+        // Audit Details
+        public DateTime CreatedOn { get; set; }
+        public string? CreatedBy { get; set; }
+        public DateTime? UpdatedOn { get; set; }
+        public string? UpdatedBy { get; set; }
+    }
 
 }

@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Microsoft.AspNetCore.Http;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -267,6 +268,26 @@ namespace FINOVA.DataModel.Masters
         public string? ServiceAccName { get; set; }
 
         public string? ServiceMobileNo { get; set; }
+        public string? RoutePath { get; set; }
+        public string? ServiceIcon { get; set; }
+    }
+    public class CreateServiceRequestnew
+    {
+        public int? ServiceTypeId { get; set; }
+
+        public string? ServiceCode { get; set; }
+
+        public string? ServiceName { get; set; }
+
+        public string? ServiceAccountNo { get; set; }
+
+        public string? ServcieIfsccode { get; set; }
+
+        public string? ServiceAccName { get; set; }
+
+        public string? ServiceMobileNo { get; set; }
+        public string? RoutePath { get; set; }
+        public IFormFile? File { get; set; }
     }
     public class UpdateServiceRequest
     {
@@ -285,6 +306,29 @@ namespace FINOVA.DataModel.Masters
         public string? ServiceAccName { get; set; }
 
         public string? ServiceMobileNo { get; set; }
+        public string? ServiceIcon { get; set; }
+        public string? RoutePath { get; set; }
+    }
+
+    public class UpdateServiceRequestnew
+    {
+        public int ServiceId { get; set; }
+
+        public int? ServiceTypeId { get; set; }
+
+        public string? ServiceCode { get; set; }
+
+        public string? ServiceName { get; set; }
+
+        public string? ServiceAccountNo { get; set; }
+
+        public string? ServcieIfsccode { get; set; }
+
+        public string? ServiceAccName { get; set; }
+
+        public string? ServiceMobileNo { get; set; }
+        public IFormFile? File { get; set; }
+        public string? RoutePath { get; set; }
     }
     public class CreateChargeDeductionTypeRequest
     {

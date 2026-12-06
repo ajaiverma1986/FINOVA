@@ -167,5 +167,56 @@ namespace FINOVA.Provider
 
             return response;
         }
+
+        public async Task<SimpleResponse> GetDayBookByUserId(
+            GetDayBookByUserIdRequest request)
+        {
+            SimpleResponse response = new SimpleResponse();
+
+            // Validate Request
+            if (request == null)
+            {
+                response.SetError("Invalid request.");
+                return response;
+            }
+
+            // Validate UserID
+            if (request.UserID.HasValue && request.UserID.Value < 0)
+            {
+                response.SetError("Invalid UserID.");
+                return response;
+            }
+
+            // Validate FromDate and ToDate
+            if (request.FromDate.HasValue && !request.ToDate.HasValue)
+            {
+                response.SetError("ToDate is required when FromDate is provided.");
+                return response;
+            }
+
+            if (!request.FromDate.HasValue && request.ToDate.HasValue)
+            {
+                response.SetError("FromDate is required when ToDate is provided.");
+                return response;
+            }
+
+            // Validate Date Range
+            if (request.FromDate.HasValue &&
+                request.ToDate.HasValue &&
+                request.FromDate.Value.Date > request.ToDate.Value.Date)
+            {
+                response.SetError("FromDate cannot be greater than ToDate.");
+                return response;
+            }
+
+            // Call Repository
+            var result = await _repository.GetDayBookByUserId(request);
+
+            // Return Result
+            response.Result = result ?? new List<GetDayBookByUserIdResponse>();
+
+            return response;
+        }
+
     }
 }

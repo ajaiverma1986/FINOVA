@@ -28,5 +28,30 @@ namespace FINOVA.DataModel.Transactions
 
         public long? UpdatedBy { get; set; }
     }
+    public class GetDayBookByUserIdResponse
+    {
+        public string? ServiceName { get; set; }
+        public long PartnerId { get; set; }
+        public string? OrganisationName { get; set; }
 
+        // Total Transactions
+        public long TxnTotalcount { get; set; }
+        public decimal TxntotalAmt { get; set; }
+
+        // Successful Transactions
+        public long TxnSuccescount { get; set; }
+        public decimal TxnSuccesAmt { get; set; }
+
+        // Pending Transactions
+        public long TxnPendingcount { get; set; }
+        public decimal TxnPendingAmt { get; set; }
+
+        // Failed Transactions
+        public long TxnFailurecount { get; set; }
+        public decimal TxnFailureAmt { get; set; }
+
+        // Charges
+        public decimal Surcharge { get; set; }
+        public decimal Commission { get; set; }
+    }
 }

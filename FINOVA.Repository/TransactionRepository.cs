@@ -283,5 +283,92 @@ namespace FINOVA.Repository
 
             return response;
         }
+
+
+        public async Task<List<GetDayBookByUserIdResponse>> GetDayBookByUserId(
+            GetDayBookByUserIdRequest request)
+        {
+            List<GetDayBookByUserIdResponse> response =
+                new List<GetDayBookByUserIdResponse>();
+
+            var dbCommand = _database.GetStoredProcCommand(
+                "[TXN].[GetDayBookByUserId]");
+
+            _database.AddInParameter(
+                dbCommand,
+                "@UserID",
+                request.UserID.HasValue
+                    ? (object)request.UserID.Value
+                    : DBNull.Value);
+
+            _database.AddInParameter(
+                dbCommand,
+                "@FromDate",
+                request.FromDate.HasValue
+                    ? (object)request.FromDate.Value.Date
+                    : DBNull.Value);
+
+            _database.AddInParameter(
+                dbCommand,
+                "@ToDate",
+                request.ToDate.HasValue
+                    ? (object)request.ToDate.Value.Date
+                    : DBNull.Value);
+
+            using (var dataReader =
+                await _database.ExecuteReaderAsync(dbCommand))
+            {
+                while (await dataReader.ReadAsync())
+                {
+                    GetDayBookByUserIdResponse item =
+                        new GetDayBookByUserIdResponse
+                        {
+                            ServiceName = GetStringValue(
+                                dataReader, "ServiceName"),
+
+                            PartnerId = GetInt64Value(
+                                dataReader, "PartnerId").Value,
+
+                            OrganisationName = GetStringValue(
+                                dataReader, "OrganisationName"),
+
+                            TxnTotalcount = GetInt64Value(
+                                dataReader, "txnTotalcount").Value,
+
+                            TxntotalAmt = GetDecimalValue(
+                                dataReader, "txntotalAmt").Value,
+
+                            TxnSuccescount = GetInt64Value(
+                                dataReader, "txnSuccescount").Value,
+
+                            TxnSuccesAmt = GetDecimalValue(
+                                dataReader, "txnSuccesAmt").Value,
+
+                            TxnPendingcount = GetInt64Value(
+                                dataReader, "txnPendingcount").Value,
+
+                            TxnPendingAmt = GetDecimalValue(
+                                dataReader, "txnPendingAmt").Value,
+
+                            TxnFailurecount = GetInt64Value(
+                                dataReader, "txnFailurecount").Value,
+
+                            TxnFailureAmt = GetDecimalValue(
+                                dataReader, "txnFailureAmt").Value,
+
+                            Surcharge = GetDecimalValue(
+                                dataReader, "Surcharge").Value,
+
+                            Commission = GetDecimalValue(
+                                dataReader, "Commission").Value
+                        };
+
+                    response.Add(item);
+                }
+            }
+
+            return response;
+        }
+
     }
 }
